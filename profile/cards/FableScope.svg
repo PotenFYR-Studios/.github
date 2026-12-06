@@ -37,7 +37,8 @@
   <text class="card-title" x="48" y="36">FableScope</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="67">No description provided.</text>
+  <text class="card-desc" x="25" y="60">Rust-first Tauri v2 desktop pentest platform</text>
+    <text class="card-desc" x="25" y="78">for authorized security testing: recon,...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#dea584" />
