@@ -37,8 +37,8 @@ REPORT_TITLE = "🩺 Org health report"
 REPORT_LABEL = "org-health"
 
 
-def api(path, method="GET", body=None, accept="application/vnd.github+json"):
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+def api(path, method="GET", body=None, accept="application/vnd.github+json", auth=True):
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")) if auth else None
     headers = {"Accept": accept, "User-Agent": "potenfyr-org-health", "X-GitHub-Api-Version": "2022-11-28"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -54,10 +54,10 @@ def api(path, method="GET", body=None, accept="application/vnd.github+json"):
         raise
 
 
-def paginate(path):
+def paginate(path, auth=True):
     out, page = [], 1
     while True:
-        batch = api(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}") or []
+        batch = api(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}", auth=auth) or []
         out.extend(batch)
         if len(batch) < 100:
             return out
@@ -114,16 +114,17 @@ def check_repo(repo, names):
 def open_items(repos):
     """Open issues and PRs of the given repos.
 
-    Per-repo listing rather than the search API: in Actions the workflow's
-    GITHUB_TOKEN only reaches this repository through search, so an org-wide
-    search silently came back empty. Public repos' issue lists are readable
-    with any token.
+    The workflow's GITHUB_TOKEN is scoped to this repository: org-wide search
+    and other repos' issue lists come back empty or 404 with it. These repos
+    are public, so when the authenticated listing is empty for a repo that
+    reports open items, read it anonymously instead.
     """
     items = []
     for r in repos:
         if not r.get("open_issues_count"):
             continue
-        for it in paginate(f"/repos/{ORG}/{r['name']}/issues?state=open"):
+        path = f"/repos/{ORG}/{r['name']}/issues?state=open"
+        for it in paginate(path) or paginate(path, auth=False):
             items.append({"kind": "pr" if "pull_request" in it else "issue", "repo": r["name"],
                           "number": it["number"], "title": it["title"],
                           "author": it["user"]["login"], "url": it["html_url"]})
