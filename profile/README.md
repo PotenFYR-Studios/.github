@@ -143,7 +143,7 @@
 - **[discord-botlists](https://github.com/PotenFYR-Studios/discord-botlists)**: One SDK to post stats to 27 Discord botlists and receive votes in realtime
 - **[PteroOps-MCP](https://github.com/PotenFYR-Studios/PteroOps-MCP)**: AI-powered Pterodactyl server management through MCP
 - **[.web](https://github.com/PotenFYR-Studios/.web)** · **[docs](https://github.com/PotenFYR-Studios/docs)**: Our website and the unified docs hub
-- **Jericho Discord Bot**: Fast, customizable community management & entertainment · [Invite](https://top.gg/bot/1470079725106888817)
+- **Pyrlune Discord Bot**: Fast, customizable community management & entertainment · [Invite](https://top.gg/bot/1470079725106888817)
 
 </details>
 
