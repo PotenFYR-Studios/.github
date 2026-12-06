@@ -111,14 +111,21 @@ def check_repo(repo, names):
     return list(dict.fromkeys(findings))
 
 
-def open_items():
+def open_items(repos):
+    """Open issues and PRs of the given repos.
+
+    Per-repo listing rather than the search API: in Actions the workflow's
+    GITHUB_TOKEN only reaches this repository through search, so an org-wide
+    search silently came back empty. Public repos' issue lists are readable
+    with any token.
+    """
     items = []
-    for kind in ("issue", "pr"):
-        q = f"org:{ORG} is:open is:{kind}"
-        res = api(f"/search/issues?q={urllib.request.quote(q)}&per_page=100") or {"items": []}
-        for it in res["items"]:
-            repo = it["repository_url"].rsplit("/", 1)[-1]
-            items.append({"kind": kind, "repo": repo, "number": it["number"], "title": it["title"],
+    for r in repos:
+        if not r.get("open_issues_count"):
+            continue
+        for it in paginate(f"/repos/{ORG}/{r['name']}/issues?state=open"):
+            items.append({"kind": "pr" if "pull_request" in it else "issue", "repo": r["name"],
+                          "number": it["number"], "title": it["title"],
                           "author": it["user"]["login"], "url": it["html_url"]})
     return items
 
@@ -181,7 +188,7 @@ def main():
     names = {r["name"].lower() for r in all_repos}
     public = [r for r in all_repos if not r.get("private") and not r.get("archived")]
     results = {r["name"]: check_repo(r, names) for r in public}
-    items = open_items()
+    items = open_items(public)
     if args.json:
         json.dump({"repos": results, "open": items}, sys.stdout, indent=2)
         return 0
