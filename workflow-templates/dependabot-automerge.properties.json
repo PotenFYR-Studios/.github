@@ -1,0 +1,6 @@
+{
+  "name": "PotenFYR Dependabot auto-merge",
+  "description": "Auto-merge Dependabot patch and minor updates once required checks pass. Majors stay manual.",
+  "iconName": "octicon git-merge",
+  "categories": ["Automation"]
+}

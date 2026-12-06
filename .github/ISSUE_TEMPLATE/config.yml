@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Discord community
+    url: https://discord.com/invite/zUaN2FPBec
+    about: Questions, help and discussion
+  - name: 📚 Documentation
+    url: https://docs.potenfyr.in
+    about: Guides and reference for every public project
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/PotenFYR-Studios/.github/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately, never in a public issue

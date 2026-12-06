@@ -1,0 +1,39 @@
+name: Generate Contribution Snake
+
+# Animates the contribution graph as a snake and publishes it to the `output`
+# branch of this repo. Every org README embeds it from here:
+#   https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake.svg
+#   https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake-dark.svg
+
+on:
+  schedule:
+    - cron: "31 18 * * *" # daily, ~00:01 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snake
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: DawnOfDedSec
+          outputs: |
+            dist/github-snake.svg
+            dist/github-snake-dark.svg?palette=github-dark
+
+      - name: Push to output branch
+        run: |
+          cd dist
+          git init -q -b output
+          git config user.name "potenfyr-bot"
+          git config user.email "actions@github.com"
+          git add github-snake.svg github-snake-dark.svg
+          git commit -q -m "snake: update"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" output

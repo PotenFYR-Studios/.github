@@ -1,0 +1,33 @@
+name: Org Health Report
+
+# Weekly audit of every public repo against the org standards (license pair,
+# README header/footer, broken badges, wrong-repo links, open issues & PRs).
+# Results are written to a single "🩺 Org health report" issue in this repo.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: org-health
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit public repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/org_health.py --issue >> "$GITHUB_STEP_SUMMARY"
