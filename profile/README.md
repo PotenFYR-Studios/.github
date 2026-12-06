@@ -22,7 +22,7 @@
 <!-- POTENFYR:START:stats -->
 | Public Repos | Total Stars | Total Forks | Open Issues | Public Members |
 |:---:|:---:|:---:|:---:|:---:|
-| [<img src="https://img.shields.io/badge/📦-21-2ea043?style=flat-square&labelColor=1c1e26" alt="📦 21">](https://github.com/orgs/PotenFYR-Studios/repositories) | [<img src="https://img.shields.io/badge/⭐-28-eac54f?style=flat-square&labelColor=1c1e26" alt="⭐ 28">](https://github.com/orgs/PotenFYR-Studios/repositories?type=all&sort=stargazers) | [<img src="https://img.shields.io/badge/🍴-4-0078d7?style=flat-square&labelColor=1c1e26" alt="🍴 4">](https://github.com/orgs/PotenFYR-Studios/repositories?type=fork) | [<img src="https://img.shields.io/badge/🛠️-7-db61a2?style=flat-square&labelColor=1c1e26" alt="🛠️ 7">](https://github.com/search?q=org%3APotenFYR-Studios+is%3Aopen) | [<img src="https://img.shields.io/badge/👥-2-8957e5?style=flat-square&labelColor=1c1e26" alt="👥 2">](https://github.com/orgs/PotenFYR-Studios/people) |
+| [<img src="https://img.shields.io/badge/📦-21-2ea043?style=flat-square&labelColor=1c1e26" alt="📦 21">](https://github.com/orgs/PotenFYR-Studios/repositories) | [<img src="https://img.shields.io/badge/⭐-28-eac54f?style=flat-square&labelColor=1c1e26" alt="⭐ 28">](https://github.com/orgs/PotenFYR-Studios/repositories?type=all&sort=stargazers) | [<img src="https://img.shields.io/badge/🍴-4-0078d7?style=flat-square&labelColor=1c1e26" alt="🍴 4">](https://github.com/orgs/PotenFYR-Studios/repositories?type=fork) | [<img src="https://img.shields.io/badge/🛠️-7-db61a2?style=flat-square&labelColor=1c1e26" alt="🛠️ 7">](https://github.com/search?q=org%3APotenFYR-Studios+is%3Aopen) | [<img src="https://img.shields.io/badge/👥-1-8957e5?style=flat-square&labelColor=1c1e26" alt="👥 1">](https://github.com/orgs/PotenFYR-Studios/people) |
 
 
 <!-- POTENFYR:END:stats -->
@@ -98,7 +98,7 @@
 <!-- POTENFYR:END:history -->
 
 <!-- POTENFYR:START:meta -->
-<sub>⚡ Last refreshed **2026-12-06 10:47 UTC** · Data source: GitHub REST API (public repos only) · Auto-synced continuously by [GitHub Actions](https://github.com/PotenFYR-Studios/.github/blob/main/.github/workflows/update-profile-readme.yml)</sub>
+<sub>⚡ Last refreshed **2026-12-06 11:09 UTC** · Data source: GitHub REST API (public repos only) · Auto-synced continuously by [GitHub Actions](https://github.com/PotenFYR-Studios/.github/blob/main/.github/workflows/update-profile-readme.yml)</sub>
 
 
 <!-- POTENFYR:END:meta -->
