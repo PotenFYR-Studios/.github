@@ -37,7 +37,8 @@
   <text class="card-title" x="48" y="36">docs</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="67">No description provided.</text>
+  <text class="card-desc" x="25" y="60">Unified docs hub for every public PotenFYR</text>
+    <text class="card-desc" x="25" y="78">Studios project, served on docs.potenfyr.in</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#e34c26" />
