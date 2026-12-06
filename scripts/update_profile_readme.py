@@ -6,6 +6,7 @@ Regenerates the sections between <!-- POTENFYR:START:xxx --> and
 private repositories are never visible through this unauthenticated API view.
 """
 
+import datetime
 import json
 import os
 import re
@@ -502,18 +503,42 @@ def load_repos():
     return _repos_cache
 
 
+def build_meta():
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    return (
+        f"<sub>⚡ Last refreshed **{now}** · Data source: GitHub REST API (public repos only) · "
+        f"Auto-synced continuously by [GitHub Actions](https://github.com/{ORG}/.github/blob/main/.github/workflows/update-profile-readme.yml)</sub>\n"
+    )
+
+
+def section_pattern(name):
+    return re.compile(
+        rf"(<!-- POTENFYR:START:{name} -->\n?).*?(\n?<!-- POTENFYR:END:{name} -->)",
+        re.DOTALL,
+    )
+
+
+def replace_section(content, name, body):
+    pattern = section_pattern(name)
+    if not pattern.search(content):
+        raise SystemExit(f"Marker POTENFYR:{name} missing from README")
+    return pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(2), content)
+
+
 def refresh(path):
     with open(path, encoding="utf-8") as f:
-        content = f.read()
+        original = f.read()
+    content = original
     for name, builder in SECTIONS.items():
-        pattern = re.compile(
-            rf"(<!-- POTENFYR:START:{name} -->\n?).*?(\n?<!-- POTENFYR:END:{name} -->)",
-            re.DOTALL,
-        )
-        if not pattern.search(content):
-            raise SystemExit(f"Marker POTENFYR:{name} missing from README")
-        content = pattern.sub(lambda m: m.group(1) + builder() + "\n" + m.group(2), content)
-    with open(path, "w", encoding="utf-8") as f:
+        content = replace_section(content, name, builder())
+    # Only move the timestamp when the data itself changed, so the hourly job
+    # does not produce a commit that differs by nothing but the clock.
+    if content != original or "Last refreshed" not in original:
+        content = replace_section(content, "meta", build_meta())
+    if content == original:
+        print("README already up to date.")
+        return
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
     print("README refreshed.")
 

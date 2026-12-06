@@ -45,17 +45,17 @@
   <!-- Progress Bar Background & Segments -->
   <rect x="25" y="52" width="750" height="12" rx="6" fill="#24283b" />
   <g clip-path="url(#bar-clip)">
-    <rect x="25.00" y="52" width="276.53" height="12" fill="#3178c6"><title>TypeScript: 36.9%</title></rect>
-    <rect x="301.53" y="52" width="151.38" height="12" fill="#dea584"><title>Rust: 20.2%</title></rect>
-    <rect x="452.91" y="52" width="144.55" height="12" fill="#b07219"><title>Java: 19.3%</title></rect>
-    <rect x="597.46" y="52" width="85.20" height="12" fill="#89e051"><title>Shell: 11.4%</title></rect>
-    <rect x="682.66" y="52" width="54.88" height="12" fill="#e34c26"><title>HTML: 7.3%</title></rect>
-    <rect x="737.55" y="52" width="19.19" height="12" fill="#00add8"><title>Go: 2.6%</title></rect>
-    <rect x="756.74" y="52" width="5.40" height="12" fill="#012456"><title>PowerShell: 0.7%</title></rect>
-    <rect x="762.13" y="52" width="4.13" height="12" fill="#f1e05a"><title>JavaScript: 0.6%</title></rect>
-    <rect x="766.27" y="52" width="3.38" height="12" fill="#663399"><title>CSS: 0.5%</title></rect>
-    <rect x="769.64" y="52" width="3.00" height="12" fill="#3572a5"><title>Python: 0.4%</title></rect>
-    <rect x="772.64" y="52" width="3.00" height="12" fill="#384d54"><title>Dockerfile: 0.3%</title></rect>
+    <rect x="25.00" y="52" width="276.88" height="12" fill="#3178c6"><title>TypeScript: 36.9%</title></rect>
+    <rect x="301.88" y="52" width="151.24" height="12" fill="#dea584"><title>Rust: 20.2%</title></rect>
+    <rect x="453.12" y="52" width="144.41" height="12" fill="#b07219"><title>Java: 19.3%</title></rect>
+    <rect x="597.53" y="52" width="85.12" height="12" fill="#89e051"><title>Shell: 11.3%</title></rect>
+    <rect x="682.65" y="52" width="54.83" height="12" fill="#e34c26"><title>HTML: 7.3%</title></rect>
+    <rect x="737.48" y="52" width="19.17" height="12" fill="#00add8"><title>Go: 2.6%</title></rect>
+    <rect x="756.65" y="52" width="5.39" height="12" fill="#012456"><title>PowerShell: 0.7%</title></rect>
+    <rect x="762.04" y="52" width="4.13" height="12" fill="#f1e05a"><title>JavaScript: 0.6%</title></rect>
+    <rect x="766.17" y="52" width="3.48" height="12" fill="#663399"><title>CSS: 0.5%</title></rect>
+    <rect x="769.65" y="52" width="3.00" height="12" fill="#3572a5"><title>Python: 0.4%</title></rect>
+    <rect x="772.65" y="52" width="3.00" height="12" fill="#384d54"><title>Dockerfile: 0.3%</title></rect>
   </g>
 
   <!-- Legend -->
@@ -81,7 +81,7 @@
     <circle cx="30" cy="106" r="4.5" fill="#89e051" />
     <text x="41" y="110">
       <tspan class="lang-name">Shell</tspan>
-      <tspan class="lang-pct" dx="6">11.4%</tspan>
+      <tspan class="lang-pct" dx="6">11.3%</tspan>
       <tspan class="lang-size" dx="6">(1.5 MB)</tspan>
     </text>
     <circle cx="285" cy="106" r="4.5" fill="#e34c26" />
@@ -112,7 +112,7 @@
     <text x="551" y="134">
       <tspan class="lang-name">CSS</tspan>
       <tspan class="lang-pct" dx="6">0.5%</tspan>
-      <tspan class="lang-size" dx="6">(60.3 KB)</tspan>
+      <tspan class="lang-size" dx="6">(62.1 KB)</tspan>
     </text>
     <circle cx="30" cy="154" r="4.5" fill="#3572a5" />
     <text x="41" y="158">
