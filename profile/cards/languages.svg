@@ -40,22 +40,23 @@
     <path fill="#7aa2f7" d="M4.72 3.22a.75.75 0 0 1 1.06 1.06L2.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Zm6.56 0a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L13.94 8l-3.72-3.72a.75.75 0 0 1 0-1.06Z" />
     <text class="card-title" x="24" y="11">Language Share Across Repositories</text>
   </g>
-  <text class="card-sub" x="775" y="31" text-anchor="end">14.5 MB across 21 public repos</text>
+  <text class="card-sub" x="775" y="31" text-anchor="end">14.7 MB across 21 public repos</text>
 
   <!-- Progress Bar Background & Segments -->
   <rect x="25" y="52" width="750" height="12" rx="6" fill="#24283b" />
   <g clip-path="url(#bar-clip)">
-    <rect x="25.00" y="52" width="251.92" height="12" fill="#3178c6"><title>TypeScript: 33.6%</title></rect>
-    <rect x="276.92" y="52" width="195.37" height="12" fill="#dea584"><title>Rust: 26.0%</title></rect>
-    <rect x="472.29" y="52" width="130.23" height="12" fill="#b07219"><title>Java: 17.4%</title></rect>
-    <rect x="602.53" y="52" width="76.93" height="12" fill="#89e051"><title>Shell: 10.3%</title></rect>
-    <rect x="679.45" y="52" width="48.56" height="12" fill="#e34c26"><title>HTML: 6.5%</title></rect>
-    <rect x="728.01" y="52" width="17.29" height="12" fill="#00add8"><title>Go: 2.3%</title></rect>
-    <rect x="745.30" y="52" width="14.39" height="12" fill="#f1e05a"><title>JavaScript: 1.9%</title></rect>
-    <rect x="759.69" y="52" width="5.55" height="12" fill="#663399"><title>CSS: 0.7%</title></rect>
-    <rect x="765.24" y="52" width="4.86" height="12" fill="#012456"><title>PowerShell: 0.6%</title></rect>
-    <rect x="770.11" y="52" width="3.00" height="12" fill="#3572a5"><title>Python: 0.3%</title></rect>
-    <rect x="773.11" y="52" width="3.00" height="12" fill="#384d54"><title>Dockerfile: 0.3%</title></rect>
+    <rect x="25.00" y="52" width="254.44" height="12" fill="#3178c6"><title>TypeScript: 33.9%</title></rect>
+    <rect x="279.44" y="52" width="193.12" height="12" fill="#dea584"><title>Rust: 25.7%</title></rect>
+    <rect x="472.56" y="52" width="128.73" height="12" fill="#b07219"><title>Java: 17.2%</title></rect>
+    <rect x="601.29" y="52" width="76.90" height="12" fill="#89e051"><title>Shell: 10.3%</title></rect>
+    <rect x="678.19" y="52" width="48.00" height="12" fill="#e34c26"><title>HTML: 6.4%</title></rect>
+    <rect x="726.19" y="52" width="17.09" height="12" fill="#00add8"><title>Go: 2.3%</title></rect>
+    <rect x="743.28" y="52" width="14.23" height="12" fill="#f1e05a"><title>JavaScript: 1.9%</title></rect>
+    <rect x="757.51" y="52" width="5.49" height="12" fill="#663399"><title>CSS: 0.7%</title></rect>
+    <rect x="762.99" y="52" width="4.81" height="12" fill="#012456"><title>PowerShell: 0.6%</title></rect>
+    <rect x="767.80" y="52" width="3.00" height="12" fill="#3572a5"><title>Python: 0.3%</title></rect>
+    <rect x="770.80" y="52" width="3.00" height="12" fill="#178600"><title>C#: 0.3%</title></rect>
+    <rect x="773.80" y="52" width="3.00" height="12" fill="#384d54"><title>Dockerfile: 0.3%</title></rect>
   </g>
 
   <!-- Legend -->
@@ -63,19 +64,19 @@
     <circle cx="30" cy="82" r="4.5" fill="#3178c6" />
     <text x="41" y="86">
       <tspan class="lang-name">TypeScript</tspan>
-      <tspan class="lang-pct" dx="6">33.6%</tspan>
-      <tspan class="lang-size" dx="6">(4.9 MB)</tspan>
+      <tspan class="lang-pct" dx="6">33.9%</tspan>
+      <tspan class="lang-size" dx="6">(5.0 MB)</tspan>
     </text>
     <circle cx="285" cy="82" r="4.5" fill="#dea584" />
     <text x="296" y="86">
       <tspan class="lang-name">Rust</tspan>
-      <tspan class="lang-pct" dx="6">26.0%</tspan>
+      <tspan class="lang-pct" dx="6">25.7%</tspan>
       <tspan class="lang-size" dx="6">(3.8 MB)</tspan>
     </text>
     <circle cx="540" cy="82" r="4.5" fill="#b07219" />
     <text x="551" y="86">
       <tspan class="lang-name">Java</tspan>
-      <tspan class="lang-pct" dx="6">17.4%</tspan>
+      <tspan class="lang-pct" dx="6">17.2%</tspan>
       <tspan class="lang-size" dx="6">(2.5 MB)</tspan>
     </text>
     <circle cx="30" cy="106" r="4.5" fill="#89e051" />
@@ -87,7 +88,7 @@
     <circle cx="285" cy="106" r="4.5" fill="#e34c26" />
     <text x="296" y="110">
       <tspan class="lang-name">HTML</tspan>
-      <tspan class="lang-pct" dx="6">6.5%</tspan>
+      <tspan class="lang-pct" dx="6">6.4%</tspan>
       <tspan class="lang-size" dx="6">(962.4 KB)</tspan>
     </text>
     <circle cx="540" cy="106" r="4.5" fill="#00add8" />
@@ -120,8 +121,14 @@
       <tspan class="lang-pct" dx="6">0.3%</tspan>
       <tspan class="lang-size" dx="6">(51.7 KB)</tspan>
     </text>
-    <circle cx="285" cy="154" r="4.5" fill="#384d54" />
+    <circle cx="285" cy="154" r="4.5" fill="#178600" />
     <text x="296" y="158">
+      <tspan class="lang-name">C#</tspan>
+      <tspan class="lang-pct" dx="6">0.3%</tspan>
+      <tspan class="lang-size" dx="6">(47.4 KB)</tspan>
+    </text>
+    <circle cx="540" cy="154" r="4.5" fill="#384d54" />
+    <text x="551" y="158">
       <tspan class="lang-name">Dockerfile</tspan>
       <tspan class="lang-pct" dx="6">0.3%</tspan>
       <tspan class="lang-size" dx="6">(45.3 KB)</tspan>
