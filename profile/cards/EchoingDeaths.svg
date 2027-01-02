@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">EchoingDeaths</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">EchoingDeaths adds immersive death-based</text>
-    <text class="card-desc" x="25" y="78">curses to nearby players.  Whenever a pl...</text>
+  <text class="card-desc" x="25" y="60">Cause-specific curses for nearby players when</text>
+    <text class="card-desc" x="25" y="78">a Minecraft player dies.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#b07219" />

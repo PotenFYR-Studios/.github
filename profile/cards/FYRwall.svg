@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">FYRwall</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">FYRwall gives administrators a clean GUI over</text>
-    <text class="card-desc" x="25" y="78">UFW and iptables without ever running th...</text>
+  <text class="card-desc" x="25" y="60">A web dashboard for UFW and iptables policy</text>
+    <text class="card-desc" x="25" y="78">management.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#00add8" />

@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">Minecraft-Eggs</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Universal Minecraft egg for Pterodactyl,</text>
-    <text class="card-desc" x="25" y="78">Pelican, and Feather Panel. Supports Van...</text>
+  <text class="card-desc" x="25" y="60">A single hosting template for Minecraft</text>
+    <text class="card-desc" x="25" y="78">servers, mod loaders and proxies.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#89e051" />

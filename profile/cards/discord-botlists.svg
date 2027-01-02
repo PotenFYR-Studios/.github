@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">discord-botlists</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Universal multi-botlist SDK for Discord bots:</text>
-    <text class="card-desc" x="25" y="78">post stats to 27 verified live lists, ge...</text>
+  <text class="card-desc" x="25" y="60">TypeScript SDK for bot statistics, vote</text>
+    <text class="card-desc" x="25" y="78">webhooks and normalized Discord bot list data.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#3178c6" />
