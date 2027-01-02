@@ -72,6 +72,18 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("preview", project)
         self.assertIn("/repo/sample/", profile.build_repos([project]))
 
+    def test_branch_cards(self):
+        project = repo("sample")
+        profile.apply_catalog([project], [{"repo": project["html_url"], "slug": "sample",
+            "versions": [{"name": "release/v2", "slug": "sample--ref-123456789abc",
+                          "github": {"summary": "Stable | v2"}, "website": {"summary": "Web only"}},
+                         {"name": "bad", "slug": "other--ref-123456789abc"}]}])
+        table = profile.build_repos([project])
+        self.assertIn("[release/v2](https://docs.potenfyr.in/repo/sample--ref-123456789abc/)", table)
+        self.assertIn("Stable / v2", table)
+        self.assertNotIn("Web only", table)
+        self.assertNotIn("other--ref-", table)
+
     def test_compact_catalog(self):
         rows = profile.build_repos([repo(language="Rust", description="Ship | safely")])
         self.assertIn("Ship / safely | Rust | 1 |", rows)

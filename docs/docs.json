@@ -16,7 +16,7 @@
           "items": [
             "Place the project icon in docs/assets/logo.png. Set the logo field in docs/docs.json to assets/logo.png.",
             "Add pages to docs/docs.json and write separate summaries in docs/github.json and docs/website.json.",
-            "Publish the changes on the default branch. The next successful docs build updates the catalog for the website and GitHub profile."
+            "Publish the changes on the branch you are documenting. The next successful docs build updates the catalog for the website and GitHub profile."
           ]
         },
         {

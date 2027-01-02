@@ -141,12 +141,11 @@ TYPES = (
 
 
 def load_catalog():
-    try:
-        with urllib.request.urlopen("https://docs.potenfyr.in/catalog.json", timeout=10) as res:
-            data = json.loads(res.read(2_000_000))
-        return data if isinstance(data, list) else []
-    except (OSError, ValueError):
-        return []
+    with urllib.request.urlopen("https://docs.potenfyr.in/catalog.json", timeout=20) as res:
+        data = json.loads(res.read(2_000_000))
+    if not isinstance(data, list) or not data:
+        raise ValueError("Invalid public docs catalog")
+    return data
 
 
 def apply_catalog(repos, catalog):
@@ -171,8 +170,28 @@ def apply_catalog(repos, catalog):
         prefix = f"/showcase/{slug}/assets/"
         if isinstance(logo, str) and logo.startswith(prefix) and re.fullmatch(r"[a-z0-9_-]+\.png(?:\?v=[a-f0-9]{12})?", logo[len(prefix):]):
             repo["logo"] = "https://docs.potenfyr.in" + logo
-        if row.get("cover") == f"/showcase/{slug}/assets/preview.png":
-            repo["preview"] = "https://docs.potenfyr.in" + row["cover"]
+        cover = row.get("cover")
+        if isinstance(cover, str) and cover.startswith(prefix) and re.fullmatch(r"[a-z0-9_-]+\.png(?:\?v=[a-f0-9]{12})?", cover[len(prefix):]):
+            repo["preview"] = "https://docs.potenfyr.in" + cover
+        repo["versions"] = []
+        for version in row.get("versions") or []:
+            if not isinstance(version, dict):
+                continue
+            key, name = version.get("slug"), version.get("name")
+            if not isinstance(key, str) or not re.fullmatch(re.escape(slug) + r"--ref-[a-f0-9]{12}", key):
+                continue
+            if not isinstance(name, str) or not name.strip():
+                continue
+            channel = version.get("github")
+            channel = channel if isinstance(channel, dict) else {}
+            summary = channel.get("summary") or version.get("summary")
+            group = channel.get("category") or version.get("category")
+            repo["versions"].append((key, name, summary, group))
+
+
+def table_text(value):
+    text = " ".join(value.split()).replace("|", "/")
+    return re.sub(r"([\\\[\]!*_~`])", r"\\\1", html.escape(text))
 
 
 def project_type(repo):
@@ -198,6 +217,12 @@ def build_repos(repos):
         lang = html.escape(r.get("language") or "—").replace("|", "/")
         icon = f'<img src="{r["logo"]}" width="28" height="28" align="absmiddle" alt=""> ' if r.get("logo") else ""
         guide = f' · [Docs]({r["docs"]})' if r.get("docs") else ""
+        for key, name, summary, group in r.get("versions", []):
+            guide += f'<br>↳ [{table_text(name)}](https://docs.potenfyr.in/repo/{key}/)'
+            if isinstance(group, str) and group:
+                guide += f' · {table_text(group[:40])}'
+            if isinstance(summary, str) and summary:
+                guide += f' — {table_text(summary[:140])}'
         archived = " 📦`archived`" if r.get("archived") else ""
         rows.append(
             f'| {icon}[**{r["name"]}**]({r["html_url"]}){guide}{archived} | {project_type(r)} | {desc} | {lang} | {r["stargazers_count"]} |'
