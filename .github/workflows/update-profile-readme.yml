@@ -2,8 +2,8 @@ name: Update Org Profile README
 
 on:
   schedule:
-    # Hourly sync: keep repo list, cards, stars, forks & language mix constantly updated
-    - cron: "0 * * * *"
+    # Quarter-hour sync: keep repo list, cards, stars, forks & language mix constantly updated
+    - cron: "12,27,42,57 * * * *"
   push:
     branches:
       - main
@@ -32,9 +32,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check public catalog and generated cards
+        run: python -m unittest discover -s tests
+
       - name: Refresh README from GitHub API
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_LANGUAGE_TOKEN: ${{ github.token }}
         run: python scripts/update_profile_readme.py
 
       - name: Commit refreshed README

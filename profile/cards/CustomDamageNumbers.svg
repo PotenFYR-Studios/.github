@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">CustomDamageNumbers</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Custom Damage Numbers adds clean, animated,</text>
-    <text class="card-desc" x="25" y="78">packet-only damage indicators to your...</text>
+  <text class="card-desc" x="25" y="60">Animated Minecraft damage indicators with</text>
+    <text class="card-desc" x="25" y="78">configurable styles and hit merging.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#b07219" />

@@ -3,14 +3,19 @@
 
 Regenerates the sections between <!-- POTENFYR:START:xxx --> and
 <!-- POTENFYR:END:xxx --> markers in profile/README.md. Public repos only;
-private repositories are never visible through this unauthenticated API view.
+repository discovery is always anonymous.
 """
 
 import datetime
+import html
 import json
+from pathlib import Path
+import urllib.error
 import os
 import re
+import shutil
 import textwrap
+from tempfile import TemporaryDirectory
 import urllib.request
 import xml.sax.saxutils as saxutils
 
@@ -52,23 +57,29 @@ def api(path):
         f"https://api.github.com{path}",
         headers={
             "Accept": "application/vnd.github+json",
-            "Authorization": f"Bearer {os.environ.get('GITHUB_TOKEN')}" if os.environ.get("GITHUB_TOKEN") else "",
             "User-Agent": "potenfyr-readme-bot",
         },
     )
-    with urllib.request.urlopen(req) as res:
+    # Only the per-project language requests need an increased rate budget.
+    token = os.environ.get("PROFILE_LANGUAGE_TOKEN")
+    if token and path.endswith("/languages"):
+        req.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=20) as res:
         return json.load(res)
 
 
 def paginate(path):
     page = 1
     items = []
-    while True:
+    while page <= 100:
         batch = api(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
+        if not isinstance(batch, list) or len(batch) > 100 or not all(isinstance(r, dict) for r in batch):
+            raise ValueError("Invalid API page")
         items.extend(batch)
         if len(batch) < 100:
             return items
         page += 1
+    raise ValueError("Pagination limit reached")
 
 
 def esc(text):
@@ -91,17 +102,17 @@ def shield(label, value, color):
     )
 
 
-def build_stats(org, repos):
+def build_stats(repos):
     stars = sum(r["stargazers_count"] for r in repos)
     forks = sum(r["forks_count"] for r in repos)
     issues = sum(r["open_issues_count"] for r in repos)
-    members = len(paginate(f"/orgs/{ORG}/members"))
+    members = len(paginate(f"/orgs/{ORG}/public_members"))
 
     def cell(shield, href):
         return f"[{shield}]({href})"
 
     return (
-        "| Public Repos | Total Stars | Total Forks | Open Issues | Public Members |\n"
+        "| Public projects | Total stars | Total forks | Open issues and PRs | Public Members |\n"
         "|:---:|:---:|:---:|:---:|:---:|\n"
         f"| {cell(shield('📦', len(repos), '2ea043'), f'https://github.com/orgs/{ORG}/repositories')} "
         f"| {cell(shield('⭐', stars, 'eac54f'), f'https://github.com/orgs/{ORG}/repositories?type=all&sort=stargazers')} "
@@ -111,37 +122,89 @@ def build_stats(org, repos):
     )
 
 
+# First match wins. Hosting definitions can also mention Minecraft or Docker.
+TYPES = (
+    ("Hosting eggs", r"eggs?|pterodactyl nest"),
+    ("Documentation", r"docs|documentation|wiki"),
+    ("MCP server", r"mcp"),
+    ("Library / SDK", r"sdk|library"),
+    ("Minecraft", r"minecraft|spigot|fabric servers?|paper plugin"),
+    ("Plugin", r"plugin|extension"),
+    ("Bot", r"bot"),
+    ("Website", r"website|web site|homepage"),
+    ("Self-hosted service", r"self hosted"),
+    ("Desktop app", r"desktop|launcher|gui|tauri"),
+    ("CLI", r"cli|command line"),
+    ("API", r"api"),
+    ("Infrastructure / security", r"security|network|firewall|guard|infrastructure"),
+)
+
+
+def load_catalog():
+    try:
+        with urllib.request.urlopen("https://docs.potenfyr.in/catalog.json", timeout=10) as res:
+            data = json.loads(res.read(2_000_000))
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def apply_catalog(repos, catalog):
+    entries = {r["repo"]: r for r in catalog if isinstance(r, dict) and isinstance(r.get("repo"), str)}
+    for repo in repos:
+        row = entries.get(repo["html_url"])
+        slug = re.sub(r"-studios$", "", repo["name"].lower().removeprefix("."))
+        if not row or row.get("slug") != slug or not re.fullmatch(r"[a-z0-9_-][a-z0-9_.-]*", slug):
+            continue
+        card = row.get("github") or {}
+        if not isinstance(card, dict):
+            continue
+        summary = card.get("summary", row.get("summary"))
+        if isinstance(summary, str) and summary.strip() and len(summary) <= 500:
+            repo["description"] = summary
+        category = card.get("category", row.get("category"))
+        if category in ("Minecraft Tooling", "Hosting Eggs", "Security & APIs", "Discord & Web"):
+            repo["category"] = category
+        if type(row.get("pages")) is int and row["pages"] > 0:
+            repo["docs"] = f"https://docs.potenfyr.in/repo/{slug}/"
+        logo = row.get("logo")
+        prefix = f"/showcase/{slug}/assets/"
+        if isinstance(logo, str) and logo.startswith(prefix) and re.fullmatch(r"[a-z0-9_-]+\.png(?:\?v=[a-f0-9]{12})?", logo[len(prefix):]):
+            repo["logo"] = "https://docs.potenfyr.in" + logo
+        if row.get("cover") == f"/showcase/{slug}/assets/preview.png":
+            repo["preview"] = "https://docs.potenfyr.in" + row["cover"]
+
+
+def project_type(repo):
+    if repo.get("category"):
+        return repo["category"]
+    if repo.get("is_template"):
+        return "Template"
+    signals = [repo["name"], *repo.get("topics", []), repo.get("description") or ""]
+    text = re.sub(r"[-_]", " ", "\n".join(signals).lower())
+    for label, pattern in TYPES:
+        if re.search(rf"\b(?:{pattern})\b", text):
+            return label
+    return "Other"
+
+
 def build_repos(repos):
     rows = []
     for r in repos:
         desc = (r.get("description") or "No description yet.").replace("|", "/").replace("\n", " ").strip()
         if len(desc) > 110:
             desc = desc[:107] + "…"
-        topics = r.get("topics") or []
-        if topics:
-            tags = " ".join(
-                f"![](https://img.shields.io/badge/%23{esc(t)}-24292f?style=flat-square&labelColor=1c1e26)"
-                for t in topics[:4]
-            )
-            desc += f"<br>{tags}"
-        lang = r.get("language")
-        if lang:
-            color = LANGUAGE_COLORS.get(lang, FALLBACK_COLOR)
-            lang_cell = f"![](https://img.shields.io/badge/{esc(lang)}-{color}?style=flat-square&labelColor=1c1e26)"
-        else:
-            lang_cell = "n/a"
-        stars_href = f"{r['html_url']}/stargazers" if r["stargazers_count"] > 0 else r["html_url"]
-        forks_href = f"{r['html_url']}/forks" if r["forks_count"] > 0 else r["html_url"]
-        stars = f'[![Stars](https://img.shields.io/github/stars/{ORG}/{r["name"]}?style=flat-square&logo=github&labelColor=1c1e26&color=eac54f)]({stars_href})'
-        forks = f'[![Forks](https://img.shields.io/github/forks/{ORG}/{r["name"]}?style=flat-square&logo=github&labelColor=1c1e26&color=0078d7)]({forks_href})'
-        activity = f'![](https://img.shields.io/github/last-commit/{ORG}/{r["name"]}?style=flat-square&logo=git&labelColor=1c1e26&color=2ea043)'
+        desc = re.sub(r"([\\\[\]!*_~`])", r"\\\1", html.escape(desc.replace("\r", " ")))
+        lang = html.escape(r.get("language") or "—").replace("|", "/")
+        icon = f'<img src="{r["logo"]}" width="28" height="28" align="absmiddle" alt=""> ' if r.get("logo") else ""
+        guide = f' · [Docs]({r["docs"]})' if r.get("docs") else ""
         archived = " 📦`archived`" if r.get("archived") else ""
         rows.append(
-            f'| 🗂️ [**{r["name"]}**]({r["html_url"]}){archived} | {desc} | {lang_cell} | {stars} | {forks} | {activity} |'
+            f'| {icon}[**{r["name"]}**]({r["html_url"]}){guide}{archived} | {project_type(r)} | {desc} | {lang} | {r["stargazers_count"]} |'
         )
     return (
-        "| Repository | About | Language | Stars | Forks | Last Commit |\n"
-        "|:---|:---|:---:|:---:|:---:|:---:|\n" + "\n".join(rows)
+        "| Project | Category | Description | Language | Stars |\n"
+        "|:---|:---|:---|:---|---:|\n" + "\n".join(rows)
     )
 
 
@@ -272,32 +335,20 @@ def fmt_bytes(b):
     return f"{b} B"
 
 
-def build_cards(repos, limit=None):
-    os.makedirs(CARDS_DIR, exist_ok=True)
+def build_cards(repos, cards):
     card_repos = sorted(repos, key=lambda r: (r["stargazers_count"], r["forks_count"], r["name"]), reverse=True)
-    if limit:
-        card_repos = card_repos[:limit]
-
-    generated_files = set()
     cells = []
     for r in card_repos:
         svg_content = generate_card_svg(r)
         filename = f"{r['name']}.svg"
-        svg_file = os.path.join(CARDS_DIR, filename)
-        with open(svg_file, "w", encoding="utf-8") as f:
-            f.write(svg_content)
-        generated_files.add(filename)
-        card_url = f"https://raw.githubusercontent.com/{ORG}/.github/main/profile/cards/{r['name']}.svg"
-        cells.append(f'<a href="{r["html_url"]}"><img src="{card_url}" alt="{r["name"]}"></a>')
-
-    # Auto-cleanup stale repo SVGs in CARDS_DIR (protecting languages.svg)
-    for existing in os.listdir(CARDS_DIR):
-        if existing.endswith(".svg") and existing != "languages.svg":
-            if existing not in generated_files:
-                try:
-                    os.remove(os.path.join(CARDS_DIR, existing))
-                except OSError:
-                    pass
+        if filename.lower() == "languages.svg":
+            filename = "languages.svg.svg"
+        cards[filename] = svg_content
+        card_url = f"https://raw.githubusercontent.com/{ORG}/.github/main/profile/cards/{filename}"
+        if r.get("preview"):
+            card_url = r["preview"]
+        cells.append(f'<a href="{r["html_url"]}"><img src="{card_url}" alt="{r["name"]}"></a><br>'
+                     f'<a href="{r["html_url"]}">{r["name"]}</a>')
 
     rows = []
     for i in range(0, len(cells), 2):
@@ -424,23 +475,26 @@ def generate_languages_svg(totals, total_bytes, num_repos):
     return svg
 
 
-def build_languages(repos):
+def build_languages(repos, cards):
     totals = {}
+    # Keep large catalogs within the anonymous request budget.
+    if len(repos) > 50:
+        for r in repos:
+            lang = r.get("language") or "Unspecified"
+            totals[lang] = totals.get(lang, 0) + 1
+        return "Primary languages by repository count\n\n" + " · ".join(
+            f"{html.escape(lang)} ({count})" for lang, count in sorted(totals.items())
+        )
     for r in repos:
-        try:
-            for lang, size in api(f'/repos/{ORG}/{r["name"]}/languages').items():
-                totals[lang] = totals.get(lang, 0) + size
-        except Exception:
-            continue
+        for lang, size in api(f'/repos/{ORG}/{r["name"]}/languages').items():
+            if type(size) is not int or size < 0:
+                raise ValueError("Invalid language data")
+            totals[lang] = totals.get(lang, 0) + size
     total_bytes = sum(totals.values())
     if not total_bytes:
         return "_No language data available._"
 
-    os.makedirs(CARDS_DIR, exist_ok=True)
-    svg_content = generate_languages_svg(totals, total_bytes, len(repos))
-    svg_file = os.path.join(CARDS_DIR, "languages.svg")
-    with open(svg_file, "w", encoding="utf-8") as f:
-        f.write(svg_content)
+    cards["languages.svg"] = generate_languages_svg(totals, total_bytes, len(repos))
 
     parts = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
     badges = []
@@ -471,77 +525,176 @@ def build_history(repos):
     ordered = sorted(
         starred, key=lambda r: (r["stargazers_count"], r["name"]), reverse=True
     )
-    names = ",".join(f"{ORG.lower()}/{r['name'].lower()}" for r in ordered)
+    if not ordered:
+        return "_No starred projects yet._"
+    names = ",".join(f"{ORG.lower()}/{r['name'].lower()}" for r in ordered[:5])
     url = f"https://api.star-history.com/svg?repos={names}&type=Date&theme=dark"
     return (
-        f'<img src="{url}" alt="Star history graph for all {ORG} public repositories">'
+        f'<img src="{url}" alt="Star history for up to five most starred {ORG} projects">'
     )
 
 
-SECTIONS = {
-    "stats": lambda: build_stats(api(f"/orgs/{ORG}"), load_repos()),
-    "repos": lambda: build_repos(load_repos()),
-    "cards": lambda: build_cards(load_repos()),
-    "languages": lambda: build_languages(load_repos()),
-    "history": lambda: build_history(load_repos()),
-}
-
-_repos_cache = None
-
-
 def load_repos():
-    global _repos_cache
-    if _repos_cache is None:
-        repos = paginate(f"/orgs/{ORG}/repos?sort=updated")
-        repos = [
-            r
-            for r in repos
-            if not r.get("fork") and not r.get("private") and r["name"] != ".github"
-        ]
-        repos.sort(key=lambda r: (r["stargazers_count"], r["pushed_at"]), reverse=True)
-        _repos_cache = repos
-    return _repos_cache
+    repos = []
+    seen = set()
+    for r in paginate(f"/orgs/{ORG}/repos?type=public&sort=full_name&direction=asc"):
+        if r.get("private") is not False or r.get("visibility") != "public":
+            continue
+        name = r["name"]
+        if (not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in (".", "..")
+                or name.lower() in seen
+                or r["html_url"] != f"https://github.com/{ORG}/{name}"):
+            raise ValueError("Invalid project identity")
+        seen.add(name.lower())
+        if not r["fork"] and name.lower() != ".github":
+            repos.append(r)
+    if not repos or ".github" not in seen:
+        raise ValueError("Incomplete public catalog")
+    repos.sort(key=lambda r: (r["stargazers_count"], r["pushed_at"] or ""), reverse=True)
+    return repos, seen
+
+
+REFERENCE = re.compile(rf"(?<!orgs/)\b{re.escape(ORG)}/([a-z0-9_.-]+)", re.I)
+
+
+def unverified(text, public):
+    return any(name.lower() not in public for name in REFERENCE.findall(text))
+
+
+def build_highlights(repos):
+    # The catalog is already ordered by stars and recent activity.
+    featured = {}
+    for repo in repos:
+        if not repo.get("archived"):
+            featured.setdefault(project_type(repo), repo)
+    return "\n".join(
+        f'- **{kind}** · [{repo["name"]}]({repo["html_url"]})'
+        for kind, repo in sorted(featured.items())
+    ) or "_No active public projects._"
+
+
+def filter_highlights(content, public):
+    lines = []
+    for line in content.splitlines(keepends=True):
+        if line.startswith("- ") and unverified(line, public):
+            # Each shared highlight starts a new Markdown link after the middle dot.
+            parts = re.split(r" · (?=(?:\*\*)?\[)", line[2:].rstrip("\n"))
+            kept = [part for part in parts if not unverified(part, public)]
+            if not kept:
+                continue
+            line = "- " + " · ".join(kept) + ("\n" if line.endswith("\n") else "")
+        lines.append(line)
+    return "".join(lines)
 
 
 def build_meta():
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return (
         f"<sub>⚡ Last refreshed **{now}** · Data source: GitHub REST API (public repos only) · "
-        f"Auto-synced continuously by [GitHub Actions](https://github.com/{ORG}/.github/blob/main/.github/workflows/update-profile-readme.yml)</sub>\n"
+        f"Checked every 15 minutes by [GitHub Actions](https://github.com/{ORG}/.github/blob/main/.github/workflows/update-profile-readme.yml)</sub>\n"
     )
 
 
 def section_pattern(name):
     return re.compile(
-        rf"(<!-- POTENFYR:START:{name} -->\n?).*?(\n?<!-- POTENFYR:END:{name} -->)",
+        rf"(<!-- POTENFYR:START:{name} -->).*?(<!-- POTENFYR:END:{name} -->)",
         re.DOTALL,
     )
 
 
 def replace_section(content, name, body):
     pattern = section_pattern(name)
-    if not pattern.search(content):
+    if (content.count(f"<!-- POTENFYR:START:{name} -->") != 1
+            or content.count(f"<!-- POTENFYR:END:{name} -->") != 1
+            or not pattern.search(content)):
         raise SystemExit(f"Marker POTENFYR:{name} missing from README")
-    return pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(2), content)
+    return pattern.sub(lambda m: m.group(1) + "\n" + body.rstrip("\n") + "\n\n" + m.group(2), content)
+
+
+def write_snapshot(directory, changes):
+    # Stage on the same filesystem and restore earlier replacements on failure.
+    with TemporaryDirectory(dir=directory) as tmp:
+        backups = {}
+        for i, (target, body) in enumerate(changes.items()):
+            if body is not None:
+                (Path(tmp) / str(i)).write_text(body, encoding="utf-8", newline="\n")
+            if target.exists():
+                backups[target] = Path(tmp) / f"{i}.bak"
+                shutil.copyfile(target, backups[target])
+        written = []
+        try:
+            for i, (target, body) in enumerate(changes.items()):
+                if body is None:
+                    target.unlink()
+                else:
+                    os.replace(Path(tmp) / str(i), target)
+                written.append(target)
+        except OSError:
+            for target in reversed(written):
+                if target in backups:
+                    os.replace(backups[target], target)
+                else:
+                    target.unlink(missing_ok=True)
+            raise
 
 
 def refresh(path):
     with open(path, encoding="utf-8") as f:
         original = f.read()
+    repos, public = load_repos()
+    apply_catalog(repos, load_catalog())
+    cards = {}
+    sections = {
+        "stats": build_stats(repos),
+        "repos": build_repos(repos),
+        "cards": build_cards(repos, cards),
+        "languages": build_languages(repos, cards),
+        "history": build_history(repos),
+        "highlights": build_highlights(repos),
+    }
     content = original
-    for name, builder in SECTIONS.items():
-        content = replace_section(content, name, builder())
-    # Only move the timestamp when the data itself changed, so the hourly job
+    for name, body in sections.items():
+        content = replace_section(content, name, body)
+    content = filter_highlights(content, public)
+    replace_section(original, "meta", "")
+    # Only move the timestamp when the data itself changed, so the scheduled job
     # does not produce a commit that differs by nothing but the clock.
     if content != original or "Last refreshed" not in original:
         content = replace_section(content, "meta", build_meta())
+    if unverified(content, public) or any(unverified(svg, public) for svg in cards.values()):
+        raise ValueError("Unverified organization reference")
+    directory = Path(CARDS_DIR)
+    directory.mkdir(exist_ok=True)
+    changes = {directory / name: svg for name, svg in cards.items()}
+    for file in directory.glob("*.svg"):
+        if file.name in cards:
+            continue
+        svg = file.read_bytes()
+        if b"<!-- Repo Title -->" in svg and b"<!-- Repo Description -->" in svg:
+            changes[file] = None
+    if "languages.svg" not in cards:
+        chart = directory / "languages.svg"
+        if chart.exists() and b'id="grad-lang_dist"' in chart.read_bytes():
+            changes[chart] = None
+    if content != original:
+        changes[Path(path)] = content
+    write_snapshot(Path(path).parent, changes)
     if content == original:
         print("README already up to date.")
         return
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(content)
     print("README refreshed.")
 
 
+def main():
+    try:
+        refresh(README)
+    except urllib.error.HTTPError as error:
+        if error.code in (403, 429):
+            raise SystemExit("API access or rate limit reached. Retry on the next scheduled run.") from None
+        raise SystemExit("GitHub request failed. Refresh cancelled.") from None
+    except Exception:
+        raise SystemExit("Profile refresh failed. Check API availability and profile files.") from None
+
+
 if __name__ == "__main__":
-    refresh(os.path.normpath(README))
+    main()

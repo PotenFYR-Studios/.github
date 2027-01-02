@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">potenfyr-nest</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Central mirror of every egg collection</text>
-    <text class="card-desc" x="25" y="78">published by PotenFYR-Studios, kept in s...</text>
+  <text class="card-desc" x="25" y="60">Browse, inspect and download PotenFYR hosting</text>
+    <text class="card-desc" x="25" y="78">templates in one catalog.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#3178c6" />

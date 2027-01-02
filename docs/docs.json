@@ -1,0 +1,365 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Discord & Web",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "Organization Profile",
+      "summary": "The organization profile lists public projects, walkthroughs and links to their guides.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Update a project"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Place the project icon in docs/assets/logo.png. Set the logo field in docs/docs.json to assets/logo.png.",
+            "Add pages to docs/docs.json and write separate summaries in docs/github.json and docs/website.json.",
+            "Publish the changes on the default branch. The next successful docs build updates the catalog for the website and GitHub profile."
+          ]
+        },
+        {
+          "type": "link",
+          "href": "https://github.com/PotenFYR-Studios",
+          "text": "Open the profile"
+        },
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Public repo list",
+            "Profile generator",
+            "GitHub profile"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "profile/README.md",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "docs/github.json",
+              "Set a project description for the profile table."
+            ],
+            [
+              "profile/README.md",
+              "Keep the generation markers around the managed sections."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The profile workflow checks for updates four times per hour."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "schedule:\n  - cron: \"12,27,42,57 * * * *\""
+        },
+        {
+          "type": "source",
+          "path": "scripts/update_profile_readme.py",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Compare the generated project table with the public organization list. The profile repository excludes itself."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/org-health.yml",
+          "text": "Org Health Report"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/snake.yml",
+          "text": "Generate Contribution Snake"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/update-profile-readme.yml",
+          "text": "Update Org Profile README"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Review the organization profile",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in Organization Profile.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Keep project-specific descriptions and icons in the corresponding public project. The organization repository holds the generator and the resulting profile README."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run the local tests from the repository root. Review the public roster and current docs catalog before considering a manual profile update."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "python -m unittest discover -s tests"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the profile refresh workflow for an authorized publication. Inspect the changed generated sections and any removed cards. Leave the marker comments and the hand-written profile introduction intact."
+        },
+        {
+          "type": "details",
+          "title": "The automation leaves the previous table in place",
+          "text": "Inspect the run log for incomplete pagination, an API cooldown or missing section markers. Restore damaged markers from the last valid revision. Do not manually insert unverified project URLs."
+        },
+        {
+          "type": "source",
+          "path": "scripts/update_profile_readme.py",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace Organization Profile through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Public roster",
+            "Profile metadata",
+            "Generated sections",
+            "Profile snapshot"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The profile script collects public repositories and excludes the organization profile itself. It applies matching catalog entries before rendering tables and card links. It checks organization references before writing the snapshot. The health report and contribution graphic are separate jobs."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "docs/github.json",
+              "Override the plain-text description and category in the project repository."
+            ],
+            [
+              "docs/assets/logo.png",
+              "The published catalog supplies a versioned icon URL."
+            ],
+            [
+              "POTENFYR markers",
+              "Each managed section needs one start and end marker."
+            ],
+            [
+              "Schedule",
+              "Check the workflow cron in UTC before interpreting the last refresh."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Profile generator",
+          "path": "scripts/update_profile_readme.py"
+        },
+        {
+          "type": "source",
+          "text": "Generated sections and hand-written introduction",
+          "path": "profile/README.md"
+        },
+        {
+          "type": "source",
+          "text": "Organization health report",
+          "path": "scripts/org_health.py"
+        },
+        {
+          "type": "source",
+          "text": "Profile fixtures",
+          "path": "tests/test_profile.py"
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to Organization Profile reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "python -m unittest discover -s tests"
+        },
+        {
+          "type": "paragraph",
+          "text": "Review a profile change and its generated SVGs together. A failing roster check should leave the last valid snapshot available."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "tests/test_profile.py"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "Project cards and public statistics refresh on a quarter-hour schedule. The health audit and contribution animation have their own schedules and outputs. Diagnose a missing card in the profile workflow first."
+        },
+        {
+          "type": "source",
+          "text": "Org Health Report",
+          "path": ".github/workflows/org-health.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by 0 6 * * 1 UTC · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "audit",
+              "No prerequisite job",
+              "Audit public repositories"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Generate Contribution Snake",
+          "path": ".github/workflows/snake.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by 31 18 * * * UTC · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "generate",
+              "No prerequisite job",
+              "Push to output branch"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Update Org Profile README",
+          "path": ".github/workflows/update-profile-readme.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by 12,27,42,57 * * * * UTC · push (branches main) · workflow dispatch · workflow call · repository dispatch (types repo-update, push, release, star, refresh-profile, ping)."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "update",
+              "No prerequisite job",
+              "Check public catalog and generated cards / Refresh README from GitHub API / Commit refreshed README"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/.github/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/.github/releases"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}

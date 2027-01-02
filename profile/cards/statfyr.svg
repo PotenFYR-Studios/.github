@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">statfyr</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Statfyr is a fast REST API plugin for</text>
-    <text class="card-desc" x="25" y="78">Minecraft that exposes player statistics...</text>
+  <text class="card-desc" x="25" y="60">Minecraft player statistics for dashboards,</text>
+    <text class="card-desc" x="25" y="78">leaderboards and integrations.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#b07219" />

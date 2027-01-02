@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">AuthCore</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Server-side Minecraft authentication for</text>
-    <text class="card-desc" x="25" y="78">Fabric, Forge and NeoForge. Add player...</text>
+  <text class="card-desc" x="25" y="60">Server-side Minecraft authentication with</text>
+    <text class="card-desc" x="25" y="78">verified sessions, TOTP and proxy single...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#b07219" />
