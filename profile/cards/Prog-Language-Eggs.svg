@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">Prog-Language-Eggs</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">A single hosting template for more than 50</text>
-    <text class="card-desc" x="25" y="78">programming languages.</text>
+  <text class="card-desc" x="25" y="60">One egg. One image. Every language. A</text>
+    <text class="card-desc" x="25" y="78">production-grade hosting platform that...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#89e051" />

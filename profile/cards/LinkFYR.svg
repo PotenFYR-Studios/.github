@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">LinkFYR</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Per-application network control and interface</text>
-    <text class="card-desc" x="25" y="78">telemetry.</text>
+  <text class="card-desc" x="25" y="60">One control layer for what your apps do on the</text>
+    <text class="card-desc" x="25" y="78">network: which interface carries them, h...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#dea584" />

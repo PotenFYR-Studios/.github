@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">Shell-Eggs</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Shell hosting templates and panel</text>
-    <text class="card-desc" x="25" y="78">configuration reference.</text>
+  <text class="card-desc" x="25" y="60">Host any shell - incoming, tunneled, reversed,</text>
+    <text class="card-desc" x="25" y="78">encrypted, covert, web or debug - from o...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#89e051" />

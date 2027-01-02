@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">HBS-Tool</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">A read-only configuration review console for</text>
-    <text class="card-desc" x="25" y="78">enterprise servers.</text>
+  <text class="card-desc" x="25" y="60">HBS - an offline-first, strictly read-only</text>
+    <text class="card-desc" x="25" y="78">configuration-security review platform f...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#3178c6" />

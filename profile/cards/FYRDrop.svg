@@ -37,8 +37,8 @@
   <text class="card-title" x="48" y="36">FYRDrop</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="60">Share files, notes, links and images across</text>
-    <text class="card-desc" x="25" y="78">trusted devices.</text>
+  <text class="card-desc" x="25" y="60">Self-hosted sharing hub - share files, notes,</text>
+    <text class="card-desc" x="25" y="78">links and images between your own device...</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#3178c6" />

@@ -37,7 +37,8 @@
   <text class="card-title" x="48" y="36">ojaj</text>
 
   <!-- Repo Description -->
-  <text class="card-desc" x="25" y="67">A synchronized jump plugin for Spigot servers.</text>
+  <text class="card-desc" x="25" y="60">A chaotic Spigot plugin where a single jump</text>
+    <text class="card-desc" x="25" y="78">launches the entire server.</text>
 
   <!-- Footer Meta (Lang, Stars, Forks) -->
   <circle cx="29" cy="107" r="5" fill="#b07219" />
